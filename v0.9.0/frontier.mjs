@@ -1,0 +1,87 @@
+const wall=(id,x0,x1,z0,z1,y1,kind='stone')=>({id,x0,x1,z0,z1,y0:0,y1,kind});
+const actor=(id,label,role,x,z,extra={})=>({id,kind:'resident',label:'Speak to '+label,role,x,y:0,z,...extra});
+const portal=(id,label,x,z,gate='arch')=>({id,kind:'portal',label,x,y:0,z,gate});
+
+export const FRONTIER={
+ town:{name:'Crossroads Town',walls:[
+  wall('west-house',-6.62,-4.15,-3.10,.92,2.54,'house'),
+  wall('east-house',3.74,6.62,-5.10,-1.23,2.58,'house'),
+  wall('south-house',4.74,6.62,3.72,6.66,2.53,'house'),
+  wall('stall',2.80,4.11,.86,1.36,.89,'stall'),
+  wall('smith-bench',-5.69,-4.15,3.29,3.88,1.02,'bench'),
+  wall('town-wall-w',-6.75,-1.20,-7.06,-6.71,1.90,'stone'),
+  wall('town-wall-e',1.20,6.75,-7.06,-6.71,1.90,'stone')
+ ],things:[
+  actor('steward','the steward','quest',-1.91,-1.84),
+  actor('hunter','the courier','quest',-2.65,3.83),
+  actor('provisioner','the provisioner','merchant',3.44,2.04),
+  actor('smith','the smith','merchant',-4.96,2.73),
+  actor('north-guard','the gate guard','guard',-1.70,-5.58),
+  actor('square-guard','the watch guard','guard',2.83,-4.46),
+  actor('resident-gardener','the gardener','civilian',-4.75,1.93,{wander:[.28,.32,1.18]}),
+  actor('resident-traveler','the traveler','civilian',2.26,4.76,{wander:[.45,.30,.64]}),
+  portal('townInn','Enter the Wayfarer Inn',5.17,-1.06,'inn-door'),
+  portal('townRoad','Leave town for North Road',0,-7.03,'town-gate')
+ ]},
+ road:{name:'North Road',walls:[
+  wall('road-stone-w',-6.64,-5.86,1.06,2.01,1.13,'rock'),
+  wall('road-stone-e',4.16,5.20,1.48,2.54,1.04,'rock'),
+  wall('road-rock-n',-1.88,-.79,-6.60,-5.52,1.6,'rock'),
+  wall('road-ridge',4.02,6.75,.30,1.31,.68,'ledge')
+ ],things:[
+  portal('roadTown','Return to Crossroads Town',0,6.92,'town-gate'),
+  portal('roadHub','Enter the Waystation',5.29,-3.72,'waystation-door'),
+  portal('roadBarrow','Enter the Roadside Barrow',-5.25,-4.44,'barrow-door'),
+  {id:'forkSign',kind:'sign',x:0,y:0,z:-.1,label:'Read the road sign'},
+  {id:'ridgeCache',kind:'chest',x:5.78,y:0,z:-.09,label:'Search the survey cache'},
+  {id:'campParcel',kind:'parcel',x:3.19,y:0,z:-6.47,label:'Search the abandoned supply crate'},
+  {id:'roadSatchel',kind:'chest',x:-5.36,y:0,z:1.77,label:'Search the abandoned satchel'}
+ ]},
+ inn:{name:'Wayfarer Inn',walls:[
+  wall('inn-west-wall',-4.29,-4.08,-5.36,5.36,3.4,'plaster'),
+  wall('inn-east-wall',4.08,4.29,-5.36,5.36,3.4,'plaster'),
+  wall('inn-north-wall',-4.10,4.10,-5.57,-5.32,3.4,'plaster'),
+  wall('inn-south-wall',-4.10,4.10,5.32,5.57,3.4,'plaster'),
+  wall('inn-counter',-3.84,-1.41,-2.25,-1.63,1.04,'counter'),
+  wall('inn-hearth',-1.07,1.07,-5.30,-4.77,1.51,'hearth'),
+  wall('inn-table-east',1.75,3.17,-.55,.52,.83,'table'),
+  wall('inn-table-west',-3.24,-2.19,2.39,3.57,.83,'table'),
+  wall('inn-bed',2.39,3.80,-4.81,-3.00,.55,'bed'),
+  wall('inn-screen',1.93,3.94,-2.61,-2.49,2.0,'screen'),
+ ],things:[
+  portal('innTown','Return to Crossroads Town',0,5.17,'inn-door'),
+  actor('innkeeper','the innkeeper','merchant',-.99,-2.40),
+  {id:'innHearth',kind:'hearth',x:0,y:0,z:-4.33,label:'Read the chalkboard'},
+ ]},
+ barrow:{name:'Roadside Barrow',walls:[
+  wall('barrow-w',-6.72,-2.95,-.72,-.19,3.25),
+  wall('barrow-e',2.85,6.72,-.72,-.19,3.25),
+  wall('barrow-slab',-.82,.85,-.82,.88,1.3,'rock'),
+  wall('barrow-column-w',-2.86,-2.30,-4.25,-3.64,3.2,'pillar'),
+  wall('barrow-column-e',2.21,2.81,-4.25,-3.64,3.2,'pillar'),
+  wall('barrow-burial-west',-6.68,-5.67,-6.79,-4.15,.55,'bench'),
+  wall('barrow-burial-east',5.39,6.68,-6.77,-4.52,.54,'bench')
+ ],things:[
+  portal('barrowRoad','Return to North Road',0,6.91,'barrow-door'),
+  {id:'seal',kind:'seal',x:1.25,y:0,z:-6.35,label:'Recover the boundary seal'},
+  {id:'barrowCache',kind:'chest',x:-4.44,y:0,z:-4.94,label:'Search the burial strongbox'},
+  {id:'masonTools',kind:'chest',x:4.76,y:0,z:1.84,label:'Search the mason’s tool chest'}
+ ]}
+};
+export const FRONTIER_IDS=Object.freeze(['town','road','barrow']);
+export const FRONTIER_START={x:0,y:0,z:5.88,yaw:0,pitch:0};
+export const TRAVEL={
+ townInn:{zone:'inn',x:0,z:4.07,yaw:0,message:'Wayfarer Inn. Speak to the innkeeper by the counter.'},
+ innTown:{zone:'town',x:5.17,z:.17,yaw:Math.PI,message:'Crossroads Town. The market is just ahead.'},
+ townRoad:{zone:'road',x:0,z:5.72,yaw:0,message:'North Road. At the fork, the barrow is west and the waystation east.'},
+ roadTown:{zone:'town',x:0,z:-5.62,yaw:Math.PI,message:'Crossroads Town. The market is ahead.'},
+ roadHub:{zone:'hub',x:0,z:5.58,yaw:0,message:'Waystation. The keeper is ahead; take the upper stair for the undercroft.'},
+ hubRoad:{zone:'road',x:4.53,z:-2.64,yaw:-2.53,message:'North Road. Follow the path south to town, or west toward the barrow.'},
+ roadBarrow:{zone:'barrow',x:0,z:5.88,yaw:0,message:'Roadside Barrow. The boundary seal lies beyond the pillars.'},
+ barrowRoad:{zone:'road',x:-4.50,z:-3.29,yaw:2.61,message:'North Road. Head south for town.'}
+};
+export function residentPose(o,time){
+ if(!o.wander)return o;
+ const [wide,deep,phase]=o.wander,t=time*.42+phase;
+ return {...o,x:o.x+Math.cos(t)*wide,z:o.z+Math.sin(t)*deep};
+}
