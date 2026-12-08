@@ -1,4 +1,4 @@
-import {ZONES,ENEMIES,ENEMY_TYPES,WEAPONS,UPPER,surface,passable,visible,route,clamp,waterAt,ARMOR} from './world.mjs';
+import {ZONES,ENEMIES,ENEMY_TYPES,WEAPONS,UPPER,surface,walls,passable,visible,route,clamp,waterAt,ARMOR} from './world.mjs';
 import {movement} from './feel.mjs';
 import {FRONTIER_IDS,FRONTIER_START,TRAVEL,residentPose} from './frontier.mjs';
 import {choose,buy,sellScrap,useArmor} from './town.mjs';
@@ -11,12 +11,17 @@ const facing=(p,o)=>((o.x-p.x)*Math.sin(p.yaw)-(o.z-p.z)*Math.cos(p.yaw))/(dist(
 export const SAVE_KEY='expedition-rpg-slot-v1';
 export const AUTO_KEY='expedition-rpg-autosave-v2';
 export const stages=['Speak to the keeper in the waystation.','Enter the undercroft via the upper gallery.','Recover the relic from the undercroft.','Return the relic to the keeper.','Contract complete. Keep exploring, or start a new run.'];
+const TRAVEL_GROUNDED={airborne:false,vy:0,jumpDistance:0,staminaDelay:0,sprinting:false,sprintExhausted:false};
+export function travelBenefits(skills){
+ const a=skills.athletics?.rank??1,b=skills.acrobatics?.rank??1;
+ return {speed:4.28+Math.min(.95,(a-1)*.12),drain:17/(1+Math.min(.95,(a-1)*.10)),jump:4.22+Math.min(1.45,(b-1)*.16),jumpCost:12/(1+Math.min(.85,(b-1)*.085))};
+}
 const freshEnemy=e=>({...e,home:[e.x,e.z],y:0,hp:ENEMY_TYPES[e.type].hp,phase:'patrol',timer:0,step:0,hit:0,patrolIndex:0,alert:0,navTimer:0,nav:[],lastSeen:null,looted:false});
 export function makeState(start='town'){
  const inHub=start==='hub';
  const origin=inHub?{x:0,y:0,z:5.4,yaw:0,pitch:0}:FRONTIER_START;
  return {version:4,zone:inHub?'hub':'town',quest:0,side:0,jobs:{border:0,courier:0},innJob:0,effect:null,rankNotice:null,tracking:inHub?'main':'border',dialogue:null,open:false,taken:{},time:0,message:inHub?'Speak to the keeper ahead.':'Speak to the steward in the town square, or explore the market.',event:'start',
- player:{...origin,hp:100,stamina:100,swing:0,cool:0,guard:false,gait:0,vx:0,vz:0,strike:null,magicka:MAX_MAGICKA,magickaDelay:0,spell:'ember',arrows:0,tonics:2,gold:0,salvage:0,armor:'plain',armorOwned:['plain'],gear:['worn'],weapon:'worn',skills:STARTER_SKILLS()},
+ player:{...origin,...TRAVEL_GROUNDED,lastGround:null,travelMeters:0,hp:100,stamina:100,swing:0,cool:0,guard:false,gait:0,vx:0,vz:0,strike:null,magicka:MAX_MAGICKA,magickaDelay:0,spell:'ember',arrows:0,tonics:2,gold:0,salvage:0,armor:'plain',armorOwned:['plain'],gear:['worn'],weapon:'worn',skills:STARTER_SKILLS()},
  enemies:ENEMIES.map(freshEnemy),
  discovered:{hub:{},crypt:{},sump:{},town:{},road:{},barrow:{},inn:{}}};
 }
@@ -30,18 +35,19 @@ export function train(s,key){
 }
 const withNotice=(message,notice)=>message+(notice?' '+notice:'');
 export function targets(s){
- const p=s.player;
+ const p=s.player;if(p.airborne)return [];
  return [...ZONES[s.zone].things.filter(o=>!s.taken[o.id]&&!(o.kind==='lever'&&s.open)).map(o=>residentPose(o,s.time)),...s.enemies.filter(o=>o.zone===s.zone&&o.hp===0&&!o.looted).map(o=>({...o,kind:'corpse',label:'Loot '+ENEMY_TYPES[o.type].name.toLowerCase()}))]
  .filter(o=>dist(p,o)<=1.65&&Math.abs(o.y-p.y)<.44&&(dist(p,o)<.32||facing(p,o)>.69)&&visible(s.zone,s.open,p,o))
  .sort((a,b)=>(dist(p,a)+2.3*(1-facing(p,a)))-(dist(p,b)+2.3*(1-facing(p,b))));
 }
 export function interact(s){
  if(!s.player.hp)return false;
+ if(s.player.airborne){say(s,'Land before interacting.');return false;}
  const o=targets(s)[0],p=s.player;
  if(!o){say(s,'Get closer and face the person or object.');return false;}
  const routeExit=Object.hasOwn(TRAVEL,o.id)?TRAVEL[o.id]:null;
  if(routeExit){
-  s.zone=routeExit.zone;s.dialogue=null;
+  s.zone=routeExit.zone;s.dialogue=null;p.lastGround=null;
   Object.assign(p,{x:routeExit.x,y:0,z:routeExit.z,yaw:routeExit.yaw,pitch:0,vx:0,vz:0,strike:null,swing:0,cool:0,guard:false});
   say(s,routeExit.message,'save');return true;
  }
@@ -52,16 +58,16 @@ export function interact(s){
    s.dialogue=o.id;say(s,'','dialogue');break;
   case 'rest':p.hp=100;p.stamina=100;p.magicka=MAX_MAGICKA;p.magickaDelay=0;say(s,'Rested at the waystation. Progress saved.','save');break;
   case 'down':
-   s.zone='crypt';Object.assign(p,{x:0,y:0,z:5.75,yaw:0,pitch:0,vx:0,vz:0,strike:null});if(s.quest===1)s.quest=2;
+   s.zone='crypt';p.lastGround=null;Object.assign(p,{x:0,y:0,z:5.75,yaw:0,pitch:0,vx:0,vz:0,strike:null});if(s.quest===1)s.quest=2;
    say(s,'Undercroft. The main passage runs north.','save');break;
   case 'exit':
-   s.zone='hub';Object.assign(p,{x:-4.47,y:UPPER,z:-5.2,yaw:Math.PI,pitch:0,vx:0,vz:0,strike:null});
+   s.zone='hub';p.lastGround=null;Object.assign(p,{x:-4.47,y:UPPER,z:-5.2,yaw:Math.PI,pitch:0,vx:0,vz:0,strike:null});
    say(s,'Waystation. The keeper is downstairs.','save');break;
   case 'sumpIn':
-   s.zone='sump';Object.assign(p,{x:0,y:0,z:5.82,yaw:0,pitch:0,vx:0,vz:0,strike:null});
+   s.zone='sump';p.lastGround=null;Object.assign(p,{x:0,y:0,z:5.82,yaw:0,pitch:0,vx:0,vz:0,strike:null});
    say(s,'Flooded cistern. Wet ground slows you; look for dry ledges.','save');break;
   case 'sumpOut':
-   s.zone='crypt';Object.assign(p,{x:-5.79,y:0,z:-3.05,yaw:Math.PI,pitch:0,vx:0,vz:0,strike:null});
+   s.zone='crypt';p.lastGround=null;Object.assign(p,{x:-5.79,y:0,z:-3.05,yaw:Math.PI,pitch:0,vx:0,vz:0,strike:null});
    say(s,'West undercroft. Leave through the entry hall to reach the waystation.','save');break;
   case 'ledger':
    s.taken.ledger=true;if(s.side===1)s.side=2;
@@ -71,6 +77,9 @@ export function interact(s){
    say(s,'Found a balanced hanger and two pieces of salvage.','loot');break;
   case 'innHearth':
    say(s,'Rooms: 3 gold. Leave boots by the hearth.');break;
+  case 'ridgeCache':
+   s.taken[o.id]=true;p.tonics++;p.arrows+=8;p.gold+=7;
+   say(s,'Survey cache: seven gold, eight arrows, and a tonic.','loot');break;
   case 'campParcel':
    s.taken[o.id]=true;if(s.innJob===1)s.innJob=2;
    say(s,'Recovered a wrapped parcel. The label reads Wayfarer Inn.','progress');break;
@@ -211,6 +220,30 @@ function walk(s,o,dx,dz,others,stairs=false){
   o.x=nx;o.z=nz;o.y=ny;
  }
 }
+function landingHeight(s,p){
+ const base=surface(s.zone,p.x,p.z,p.jumpBase??p.y);
+ let level=base;
+ for(const w of walls(s.zone,s.open))if(w.kind==='ledge'&&p.y+.09>=w.y1&&p.x>w.x0-.215&&p.x<w.x1+.215&&p.z>w.z0-.215&&p.z<w.z1+.215)level=Math.max(level,w.y1);
+ return level;
+}
+function groundedPosition(s,p){
+ return {zone:s.zone,x:p.x,y:p.y,z:p.z};
+}
+function jumpMotion(s,p,dt){
+ if(!p.airborne)return;
+ const y=p.y,land=landingHeight(s,p);
+ p.vy-=dt*9.6;
+ const next=p.y+p.vy*dt;
+ if(p.vy<=0&&next<=land&&y>=land-.12){
+  p.y=land;p.vy=0;p.airborne=false;p.lastGround=groundedPosition(s,p);
+  if(p.jumpDistance>=.85)train(s,'acrobatics');
+  if(!s.event)say(s,'','land');
+  p.jumpDistance=0;p.jumpBase=p.y;
+ }else if(next<land-.12){
+  // Never carry a jump through an unexpectedly higher stair tread.
+  p.y=land;p.vy=0;p.airborne=false;p.jumpDistance=0;
+ }else p.y=next;
+}
 function discover(s){
  const p=s.player,seen=s.discovered[s.zone];
  for(let z=Math.floor(p.z)-3;z<=Math.floor(p.z)+3;z++)for(let x=Math.floor(p.x)-3;x<=Math.floor(p.x)+3;x++){
@@ -236,19 +269,37 @@ export function step(s,input,dt){
  p.guard=!!(input.guard&&!p.strike&&p.stamina>7&&!WEAPONS[p.weapon].ranged);
  const movers=s.enemies.filter(e=>e.zone===s.zone&&e.hp);
  const residents=s.zone==='town'?ZONES.town.things.filter(o=>o.kind==='resident').map(o=>residentPose(o,s.time)):[];
- const f=input.forward||0,q=input.side||0;
- [p.vx,p.vz]=movement(p,f,q,dt);
+ const f=input.forward||0,q=input.side||0,water=waterAt(s.zone,p.x,p.z),benefit=travelBenefits(p.skills);
+ p.staminaDelay=Math.max(0,(p.staminaDelay??0)-dt);
+ if(!input.sprint||p.stamina>=20)p.sprintExhausted=false;
+ p.sprinting=!!(input.sprint&&!p.sprintExhausted&&f>0&&!p.guard&&!p.strike&&!water&&(p.airborne?Math.hypot(p.vx,p.vz)>3.05:p.stamina>3));
+ if(!p.airborne){
+  p.lastGround=groundedPosition(s,p);
+  if(input.jump&&!water&&p.stamina>=benefit.jumpCost&&!p.guard&&!p.strike){
+   p.stamina-=benefit.jumpCost;p.staminaDelay=.44;p.airborne=true;p.jumpBase=p.y;p.vy=benefit.jump;p.jumpDistance=0;
+   say(s,'','jump');
+  }
+ }
+ [p.vx,p.vz]=movement(p,f,q,dt,p.sprinting?benefit.speed:0);
  if(Math.hypot(p.vx,p.vz)>.012){
-  const old={x:p.x,z:p.z};
-  const water=waterAt(s.zone,p.x,p.z)?.69:1;
-  walk(s,p,p.vx*dt*water,p.vz*dt*water,[...movers,...residents],true);
-  const stride=dist(p,old);p.gait+=stride*5.2;
+  const old={x:p.x,z:p.z},speed=water?.69:1,ledge=!p.airborne&&s.zone==='road'&&p.y>.3;
+  walk(s,p,p.vx*dt*speed,p.vz*dt*speed,[...movers,...residents],!p.airborne&&!ledge);
+  const stride=dist(p,old);
+  if(p.airborne)p.jumpDistance+=stride;else p.gait+=stride*5.2;
+  if(ledge&&landingHeight(s,p)<p.y-.3){p.airborne=true;p.jumpBase=0;p.vy=0;p.jumpDistance=-100;}
+  if(p.sprinting&&!p.airborne&&stride>.0005){
+   p.stamina=Math.max(0,p.stamina-dt*benefit.drain);p.staminaDelay=.36;if(p.stamina<=3)p.sprintExhausted=true;
+   p.travelMeters=(p.travelMeters??0)+stride;
+   if(p.travelMeters>=12){p.travelMeters-=12;train(s,'athletics');}
+  }
   if(Math.abs(p.x-old.x)<.00001)p.vx=0;if(Math.abs(p.z-old.z)<.00001)p.vz=0;
  }
- if(p.cool<.16)p.stamina=Math.min(100,p.stamina+dt*(p.guard?13:29)*(ARMOR[p.armor].recovery??1));
+ jumpMotion(s,p,dt);
+ if(!p.airborne)p.lastGround=groundedPosition(s,p);
+ if(!p.staminaDelay&&!p.airborne&&p.cool<.16)p.stamina=Math.min(100,p.stamina+dt*(p.guard?13:29)*(ARMOR[p.armor].recovery??1));
  if((s.time*5|0)!==((s.time-dt)*5|0))discover(s);
  for(const e of movers){
-  const a=ENEMY_TYPES[e.type],d=dist(p,e),line=d<a.detect&&visible(s.zone,s.open,e,p);
+  const a=ENEMY_TYPES[e.type],d=dist(p,e),see=p.airborne?{...p,y:p.jumpBase??0}:p,line=d<a.detect&&visible(s.zone,s.open,e,see);
   e.hit=Math.max(0,e.hit-dt);
   if(line){e.alert=4;e.lastSeen={x:p.x,z:p.z,y:p.y};e.yaw=Math.atan2(p.x-e.x,e.z-p.z);}
   else e.alert=Math.max(0,e.alert-dt);
@@ -307,9 +358,13 @@ export function step(s,input,dt){
 }
 export function safeForProgressSave(s){
  const p=s.player;
- return p.hp>35&&!s.enemies.some(e=>e.zone===s.zone&&e.hp&&dist(p,e)<4.35);
+ return !p.airborne&&p.hp>35&&!s.enemies.some(e=>e.zone===s.zone&&e.hp&&dist(p,e)<4.35);
 }
-export function encode(s){return JSON.stringify({...s,dialogue:null,effect:null,rankNotice:null,player:{...s.player,vx:0,vz:0,strike:null,swing:0,cool:0,guard:false},event:'',message:'Progress loaded.'});}
+export function encode(s){
+ const p=s.player,g=p.airborne&&p.lastGround?.zone===s.zone?p.lastGround:null;
+ const pos=g?{x:g.x,y:g.y,z:g.z}:{};
+ return JSON.stringify({...s,dialogue:null,effect:null,rankNotice:null,player:{...p,...pos,...TRAVEL_GROUNDED,lastGround:null,jumpBase:0,vx:0,vz:0,strike:null,swing:0,cool:0,guard:false},event:'',message:'Progress loaded.'});
+}
 export function decode(raw){
  try{
   const v=JSON.parse(raw);
@@ -317,7 +372,7 @@ export function decode(raw){
   const old=v.version===1,legacyTown=v.version<3,p=v.player;
   if(!p||!['x','y','z','yaw','pitch','hp','stamina','cool','swing','gait','gold','tonics'].every(k=>Number.isFinite(p[k]))||p.hp<=0||p.hp>100||p.stamina<0||p.stamina>100||!Object.hasOwn(WEAPONS,p.weapon)||!Array.isArray(p.gear)||!p.gear.includes(p.weapon)||!p.gear.every(k=>Object.hasOwn(WEAPONS,k)))return null;
   if(!['blade','guard'].every(k=>validSkill(p.skills?.[k])))return null;
- const newSkills=['marksman','destruction','restoration'];
+ const newSkills=Object.keys(STARTER_SKILLS()).filter(k=>k!=='blade'&&k!=='guard');
  if(newSkills.some(k=>p.skills[k]!==undefined&&!validSkill(p.skills[k])))return null;
  if(p.arrows!==undefined&&(!Number.isSafeInteger(p.arrows)||p.arrows<0))return null;
  if(p.magicka!==undefined&&(!Number.isFinite(p.magicka)||p.magicka<0||p.magicka>MAX_MAGICKA))return null;
@@ -332,6 +387,6 @@ export function decode(raw){
   return {...v,version:4,innJob:v.innJob??0,side:old?0:v.side,jobs:legacyTown?{border:0,courier:0}:v.jobs,tracking:old?'main':v.tracking,dialogue:null,effect:null,rankNotice:null,
    enemies:[...v.enemies,...ENEMIES.slice(count).map(freshEnemy)],
    discovered:{town:{},road:{},barrow:{},inn:{},...v.discovered,sump:v.discovered.sump??{}},
-   player:{...p,skills,spell:p.spell??'ember',magicka:p.magicka??MAX_MAGICKA,magickaDelay:0,arrows:p.arrows??0,armor:old?'plain':p.armor,armorOwned:old?['plain']:p.armorOwned,salvage:old?0:p.salvage,vx:0,vz:0,strike:null,swing:0,cool:0,guard:false}};
+   player:{...p,...TRAVEL_GROUNDED,lastGround:null,jumpBase:0,travelMeters:Number.isFinite(p.travelMeters)&&p.travelMeters>=0&&p.travelMeters<12?p.travelMeters:0,skills,spell:p.spell??'ember',magicka:p.magicka??MAX_MAGICKA,magickaDelay:0,arrows:p.arrows??0,armor:old?'plain':p.armor,armorOwned:old?['plain']:p.armorOwned,salvage:old?0:p.salvage,vx:0,vz:0,strike:null,swing:0,cool:0,guard:false}};
  }catch{return null}
 }

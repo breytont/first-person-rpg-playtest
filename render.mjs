@@ -296,7 +296,11 @@ function outside(zone){
   box(a,3.22,-.011,-6.62,2.16,.032,1.71,[.40,.34,.24],5);
   for(const w of ZONES.road.walls){
    const x=(w.x0+w.x1)/2,z=(w.z0+w.z1)/2;
-   box(a,x,w.y1*.44,z,w.x1-w.x0,w.y1*.88,w.z1-w.z0,[.41,.46,.37]);
+   if(w.kind==='ledge'){
+    box(a,x,w.y1*.48,z,w.x1-w.x0,w.y1*.96,w.z1-w.z0,[.45,.43,.35]);
+    for(let i=0;i<5;i++)box(a,w.x0+.272+i*.543,w.y1-.039,z,.54,.102,w.z1-w.z0+.04,[.49-(i%3)*.025,.48,.39]);
+    box(a,w.x0-.24,.22,z,.36,.44,.72,[.42,.45,.35]);
+   }else box(a,x,w.y1*.44,z,w.x1-w.x0,w.y1*.88,w.z1-w.z0,[.41,.46,.37]);
   }
   for(const [x,z] of [[-5.45,-4.61],[5.49,-3.91]]){
    for(const dx of [-.72,.72])box(a,x+dx,1.11,z,.38,2.22,.64,[.44,.43,.35]);

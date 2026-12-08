@@ -1,11 +1,11 @@
 // Presentation and acceleration curves are independent of the room and its content.
 export const FRAME_STEP=1/100;
 export const blend=(v,target,rate,dt)=>v+(target-v)*(-Math.expm1(-rate*dt));
-export function movement(p,f,side,dt){
- const scale=(p.guard?1.58:2.88)*(p.strike?.88:1)/Math.max(1,Math.hypot(f,side));
+export function movement(p,f,side,dt,sprintSpeed=0){
+ const scale=(p.guard?1.58:sprintSpeed||2.88)*(p.strike?.88:1)/Math.max(1,Math.hypot(f,side));
  const tx=(Math.sin(p.yaw)*f+Math.cos(p.yaw)*side)*scale;
  const tz=(-Math.cos(p.yaw)*f+Math.sin(p.yaw)*side)*scale;
- const rate=f||side?19:26;
+ const rate=p.airborne?(f||side?4.6:1.2):f||side?19:26;
  return [blend(p.vx||0,tx,rate,dt),blend(p.vz||0,tz,rate,dt)]
 }
 export function bladePose(stance){

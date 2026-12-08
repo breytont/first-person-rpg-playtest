@@ -1,4 +1,4 @@
-export const SKILL_LABELS=Object.freeze({blade:'Blade',guard:'Guard',marksman:'Marksman',destruction:'Destruction',restoration:'Restoration'});
+export const SKILL_LABELS=Object.freeze({blade:'Blade',guard:'Guard',marksman:'Marksman',destruction:'Destruction',restoration:'Restoration',athletics:'Athletics',acrobatics:'Acrobatics'});
 export const STARTER_SKILLS=()=>Object.fromEntries(Object.keys(SKILL_LABELS).map(k=>[k,{rank:1,xp:0}]));
 export const skillGoal=rank=>rank+1;
 export const validSkill=slot=>Number.isInteger(slot?.rank)&&slot.rank>=1&&slot.rank<=100&&Number.isInteger(slot.xp)&&slot.xp>=0&&slot.xp<skillGoal(slot.rank);

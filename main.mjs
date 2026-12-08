@@ -1,4 +1,4 @@
-import {makeState,SAVE_KEY,AUTO_KEY,questText,say,setLook,targets,interact,equip,heal,attack,castSpell,selectSpell,step,encode,decode,skillGoal,talkChoice,trade,equipArmor,safeForProgressSave} from './sim.mjs';
+import {makeState,SAVE_KEY,AUTO_KEY,questText,say,setLook,targets,interact,equip,heal,attack,castSpell,selectSpell,step,encode,decode,skillGoal,talkChoice,trade,equipArmor,safeForProgressSave,travelBenefits} from './sim.mjs';
 import {WEAPONS,ZONES,UPPER,walls,ARMOR,STORE,waterAt} from './world.mjs';
 import {dialogue,SIDE_TITLE,SIDE_STEPS,SIDE_HUD,BORDER_STEPS,BORDER_HUD,COURIER_STEPS,COURIER_HUD,INN_HUD,INN_STEPS,INN_TITLE,shop,shopStock} from './town.mjs';
 import {createRenderer} from './render.mjs';
@@ -17,7 +17,8 @@ try{const old=JSON.parse(localStorage.getItem(prefKey));if(old&&Number.isFinite(
 function savePrefs(){try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch{}}
 let s=makeState(),renderer,ac,active=false,panel='',last=0,acc=0,lastHP=100,lastHUD='',error=false;
 const inputFlow=pointerFlow(),freeLook=canvasLook();
-const captureKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+const captureKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','KeyG','Space','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+let jumpQueued=false;
 let wantLook=false,requesting=false,readyMagic=false,lastRankNotice=null;
 let ownsLock=false,cameraY=1.61,bob=0,damage=0,impact=0,stride=0,stepTimer=0,notice='',noticeUntil=0;
 let viewZone=s.zone;
@@ -50,6 +51,8 @@ function react(){
  if(event==='arrow')sound(237,.075,'triangle',.055);
  if(event==='magic')sound(230,.24,'sine',.068,true);
  if(event==='magic-heal')sound(530,.32,'sine',.063,true);
+ if(event==='jump')sound(92,.11,'triangle',.026,true);
+ if(event==='land')sound(77,.11,'triangle',.032);
  if(event==='swing')sound(150,.12,'triangle',.028);
  if(event==='windup')sound(77,.24,'triangle',.049,true);
  if(event==='block'){sound(197,.16,'square',.022);sound(110,.11,'triangle',.037);impact=.55;}
@@ -97,14 +100,14 @@ function load(lock=false,slot='latest'){
 }
 function mainMenu(dead=false){
  active=false;wantLook=false;freeLook.reset();held.clear();releaseLook();
- $('veil').hidden=false;$('overline').textContent=dead?'EXPEDITION ENDED':'FIRST PERSON RPG / PLAYTEST 0.8.0';
+ $('veil').hidden=false;$('overline').textContent=dead?'EXPEDITION ENDED':'FIRST PERSON RPG / PLAYTEST 0.9.0';
  $('overlayTitle').textContent=dead?'You fell in the undercroft':'The Undercroft';
  $('overlayText').textContent=dead?'Load your last save or begin a new expedition.':'Start in town, pick up work, and follow North Road to the barrow or the waystation.';
  $('resume').hidden=!storage();closePanel(false);
  $('stage').classList.remove('playing');
 }
 function begin(lock=true){
- if(error)return;active=true;readyMagic=false;lastRankNotice=null;$('rankNotice').textContent='';held.clear();damage=0;impact=0;lastHP=s.player.hp;cameraY=s.player.y+1.61;viewZone=s.zone;
+ if(error)return;active=true;jumpQueued=false;readyMagic=false;lastRankNotice=null;$('rankNotice').textContent='';held.clear();damage=0;impact=0;lastHP=s.player.hp;cameraY=s.player.y+1.61;viewZone=s.zone;
  $('veil').hidden=true;closePanel(false);lastHUD='';audioStart();
  $('stage').classList.add('playing');canvas.focus({preventScroll:true});announce(s.message);
  if(lock)capture();
@@ -119,7 +122,7 @@ function showPanel(id,toggle=true){
  if(!active)return;
  if(toggle&&panel===id){closePanel(true,true);return;}
  const first=!panel;
- panel=id;freeLook.reset();held.clear();acc=0;s.player.vx=s.player.vz=0;
+ panel=id;jumpQueued=false;freeLook.reset();held.clear();acc=0;s.player.vx=s.player.vz=0;
  releaseLook();
  ui.hidden=false;canvas.inert=true;hud.inert=true;
  if(first&&id==='inventory'&&inventoryView.category==='all')inventoryView.selected=s.player.weapon;
@@ -134,7 +137,7 @@ function el(tag,value='',className=''){
 function button(label,action){const b=el('button',label);b.onclick=action;return b;}
 function box(title){const n=el('section','','inset');n.append(el('h3',title));return n;}
 function stat(label,v){const r=el('p',label+' ');r.append(el('b',String(v)));return r;}
-const practices={blade:'Land melee hits',guard:'Block enemy attacks',marksman:'Hit with arrows',destruction:'Hit with Ember',restoration:'Restore lost health with Mend'};
+const practices={blade:'Land melee hits',guard:'Block enemy attacks',marksman:'Hit with arrows',destruction:'Hit with Ember',restoration:'Restore lost health with Mend',athletics:'Cover ground while sprinting',acrobatics:'Land moving jumps'};
 function skillCard(compact=false){
  const p=s.player,n=box('Skills by use');
  const groups=[['Martial',['blade','guard','marksman']],['Magic',['destruction','restoration']],['Travel',['athletics','acrobatics']],['Subterfuge',['security']]];
@@ -155,7 +158,7 @@ function magicCard(compact=false){
  for(const spell of Object.values(SPELLS)){
   const row=el('div','','spell-row'),sel=p.spell===spell.id;
   const b=button(spell.label,()=>{
-   if(selectSpell(s,spell.id)){readyMagic=true;lastHUD='';$('menuNotice').textContent=spell.label+' readied. Click or press Space to cast.';renderPanel();pane.querySelector('[data-spell="'+spell.id+'"]')?.focus({preventScroll:true});}
+   if(selectSpell(s,spell.id)){readyMagic=true;lastHUD='';$('menuNotice').textContent=spell.label+' readied. Click or press Enter to cast.';renderPanel();pane.querySelector('[data-spell="'+spell.id+'"]')?.focus({preventScroll:true});}
   });b.dataset.spell=spell.id;b.setAttribute('aria-pressed',String(sel&&readyMagic));if(sel&&readyMagic)b.title='Readied spell';
   const ico=el('span',spell.school==='destruction'?'✦':'✚','spell-icon '+spell.school);ico.setAttribute('aria-hidden','true');
   row.append(ico,b,el('span',spell.cost+' MP','spell-cost'));if(!compact)row.append(el('p',(SKILL_LABELS[spell.school]??spell.school)+' · '+(spell.range?'Range '+spell.range+' m':'Self')+' · '+spell.desc,'spell-desc'));n.append(row);
@@ -186,7 +189,8 @@ function renderPanel(){
   grid.className='kit-layout';grid.append(skillCard(true),packCard(),magicCard(true),mapCard());pane.append(grid);return;
  }
  if(panel==='stats'){
-  const status=box('Vitals');status.append(stat('Health',p.hp+' / 100'),stat('Magicka',Math.floor(p.magicka)+' / '+MAX_MAGICKA),stat('Stamina',Math.floor(p.stamina)+' / 100'),el('p','Skills improve when you put them to use. Your rank changes how that skill performs.'));
+  const status=box('Vitals and movement'),t=travelBenefits(p.skills);status.append(stat('Health',p.hp+' / 100'),stat('Magicka',Math.floor(p.magicka)+' / '+MAX_MAGICKA),stat('Stamina',Math.floor(p.stamina)+' / 100'),el('p','Skills improve when you put them to use. Your rank changes how that skill performs.'));
+  status.append(stat('Sprint speed',t.speed.toFixed(2)+' m/s'),stat('Sprint drain',t.drain.toFixed(1)+' stamina/s'),stat('Jump height',(t.jump**2/19.2).toFixed(2)+' m'),el('p','Shift to sprint forward. Space to jump. Train by covering ground and landing moving jumps.'));
   grid.append(skillCard(),status);pane.append(grid);return;
  }
  if(panel==='magic'){pane.append(magicCard());return;}
@@ -277,7 +281,7 @@ function renderPanel(){
    const row=el('label','','pref'),check=el('input');check.type='checkbox';check.checked=prefs[k];
    check.onchange=()=>{prefs[k]=check.checked;savePrefs();};row.append(check,el('span',title));settings.append(row);
   }
-  settings.append(el('p','WASD move · Mouse or arrows look · E interact or leave · Click or Space attack / cast · R ready spell · Shift guard · Q heal · X or right-click field kit'));
+  settings.append(el('p','WASD move · Mouse or arrows look · E interact or leave · Shift sprint · Space jump · G guard · Click or Enter attack / cast · R ready spell · Q heal · X or right-click field kit'));
   grid.append(run,settings);
  }
  pane.append(grid);
@@ -380,7 +384,7 @@ document.addEventListener('keydown',e=>{
   if(panel==='talk'&&/^Digit[1-4]$/.test(e.code)&&!e.repeat){document.querySelector('[data-choice="'+e.code.at(-1)+'"]')?.click();}
   return;
  }
- if(e.code==='Space'&&e.target?.tagName==='BUTTON')return;
+ if(['Space','Enter'].includes(e.code)&&['BUTTON','INPUT'].includes(e.target?.tagName))return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  held.add(e.code);if(e.repeat)return;
  // Escape does not confer browser activation. The first gameplay key can
@@ -389,7 +393,8 @@ document.addEventListener('keydown',e=>{
  if(e.code==='KeyF')fullscreen();
  if(e.code==='KeyE'){interact(s);if(s.event==='dialogue')showPanel('talk',false);else if(!s.event)announce(s.message);}
  if(e.code==='KeyR'){readyMagic=!readyMagic;announce(readyMagic?(SPELLS[s.player.spell]?.label??'Spell')+' readied.':WEAPONS[s.player.weapon].label+' readied.');}
- if(e.code==='Space')useReadied();
+ if(e.code==='Space')jumpQueued=true;
+ if(e.code==='Enter')useReadied();
  if(e.code==='KeyQ'&&!heal(s))announce(s.player.tonics?'Already at full health.':'No tonics left.');
  if(e.code==='KeyK')save();
  if(e.code==='KeyL')load(ownsLock);
@@ -400,14 +405,14 @@ function frame(now){
  const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
  if(active&&!panel){
   acc+=dt;const p=s.player;
-  const input={forward:has(keyControls.forward)-has(keyControls.back),side:has(keyControls.right)-has(keyControls.left),turn:has('ArrowRight')-has('ArrowLeft'),tilt:has('ArrowUp')-has('ArrowDown'),guard:!readyMagic&&(held.has('ShiftLeft')||held.has('ShiftRight'))};
-  while(acc>=FRAME_STEP&&p.hp){step(s,input,FRAME_STEP);react();acc-=FRAME_STEP;}
+  const input={forward:has(keyControls.forward)-has(keyControls.back),side:has(keyControls.right)-has(keyControls.left),turn:has('ArrowRight')-has('ArrowLeft'),tilt:has('ArrowUp')-has('ArrowDown'),guard:!readyMagic&&held.has('KeyG'),sprint:held.has('ShiftLeft')||held.has('ShiftRight')};
+  while(acc>=FRAME_STEP&&p.hp){step(s,{...input,jump:jumpQueued},FRAME_STEP);jumpQueued=false;react();acc-=FRAME_STEP;}
   if(!p.hp)mainMenu(true);
   if(p.hp<lastHP)damage=.26;lastHP=p.hp;
   const walk=Math.min(1,Math.hypot(p.vx,p.vz)/2.88);
-  stride=blend(stride,walk,12,dt);bob=blend(bob,prefs.reduced?0:Math.sin(p.gait*2)*.023*stride,16,dt);
+  stride=blend(stride,walk,12,dt);bob=blend(bob,prefs.reduced?0:Math.sin(p.gait*2)*(p.sprinting?.032:.023)*stride*(p.airborne?0:1),16,dt);
   if(!prefs.reduced)bob-=impact*.012;
-  if(walk>.24){stepTimer+=dt;if(stepTimer>.36/Math.max(.65,walk)){stepTimer=0;const wet=waterAt(s.zone,p.x,p.z);sound(wet?112:s.zone==='crypt'?61:75,wet?.115:.071,wet?'sine':'triangle',wet?.027:.018);}}
+  if(!p.airborne&&walk>.24){stepTimer+=dt;if(stepTimer>.36/Math.max(.65,walk)){stepTimer=0;const wet=waterAt(s.zone,p.x,p.z);sound(wet?112:s.zone==='crypt'?61:75,wet?.115:.071,wet?'sine':'triangle',wet?.027:.018);}}
   else stepTimer=0;
   if(viewZone!==s.zone){viewZone=s.zone;cameraY=p.y+1.61;bob=0;stride=0;}
   cameraY=prefs.reduced?p.y+1.61:blend(cameraY,p.y+1.61,16,dt);

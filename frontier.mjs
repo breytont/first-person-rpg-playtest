@@ -26,12 +26,14 @@ export const FRONTIER={
  road:{name:'North Road',walls:[
   wall('road-stone-w',-6.64,-5.86,1.06,2.01,1.13,'rock'),
   wall('road-stone-e',4.16,5.20,1.48,2.54,1.04,'rock'),
-  wall('road-rock-n',-1.88,-.79,-6.60,-5.52,1.6,'rock')
+  wall('road-rock-n',-1.88,-.79,-6.60,-5.52,1.6,'rock'),
+  wall('road-ridge',4.02,6.75,.30,1.31,.68,'ledge')
  ],things:[
   portal('roadTown','Return to Crossroads Town',0,6.92,'town-gate'),
   portal('roadHub','Enter the Waystation',5.29,-3.72,'waystation-door'),
   portal('roadBarrow','Enter the Roadside Barrow',-5.25,-4.44,'barrow-door'),
   {id:'forkSign',kind:'sign',x:0,y:0,z:-.1,label:'Read the road sign'},
+  {id:'ridgeCache',kind:'chest',x:5.78,y:0,z:-.09,label:'Search the survey cache'},
   {id:'campParcel',kind:'parcel',x:3.19,y:0,z:-6.47,label:'Search the abandoned supply crate'},
   {id:'roadSatchel',kind:'chest',x:-5.36,y:0,z:1.77,label:'Search the abandoned satchel'}
  ]},

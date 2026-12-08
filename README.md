@@ -1,13 +1,16 @@
 # First-person RPG playtest
 
-[Play v0.8.0](https://breytont.github.io/first-person-rpg-playtest/)
+[Play on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/)
 
-This repository carries public browser builds only. New releases appear on the same playtest URL. This prototype uses original art and placeholder setting details.
+This repository contains public browser builds, not the development workspace.
 
-## v0.8.0: Combat arts and field kit
+## v0.9.0 Trailcraft
 
-- Right-click or **X** opens four linked windows: Skills, Inventory, Magic and Local Map.
-- Speak to the town smith for a bow and practice arrows. Arrow hits train Marksman.
-- **M** opens the spellbook; **R** switches between spell and weapon. Ember trains Destruction on a hit, and Mend trains Restoration when you actually heal.
-- Jackals and other actors animate during patrols, not just during combat.
-- Use **Game → Import save file** for a save exported from the other playtest site, then press **K** to keep it here.
+- **Shift** + forward sprints. **Space** jumps. **G** guards. Click or press **Enter** to attack or cast.
+- Sprint on solid ground to advance Athletics; land moving jumps to advance Acrobatics. **C** opens Stats with speed, stamina and jump figures.
+- Try a running jump across the low stone ridge on east North Road to reach a survey cache. An unblocked detour is also available.
+- Existing saves carry over. To move between sites, use **Game → Export save file**, **Import save file** on the other site, then **K**.
+
+## v0.8.0 Combat Arts
+
+Added the four-window field kit (X), archery, Ember and Mend (M opens spellbook; R readies), practical skill progression and patrol animations.
