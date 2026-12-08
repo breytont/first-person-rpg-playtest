@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/)
+[Play v0.10.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.10.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -14,3 +14,7 @@ This repository contains public browser builds, not the development workspace.
 ## v0.8.0 Combat Arts
 
 Added the four-window field kit (X), archery, Ember and Mend (M opens spellbook; R readies), practical skill progression and patrol animations.
+
+### 0.10.0: Locks & Ledgers
+
+The Field Kit is gone. Open inventory, stats, magic, map, journal, or settings directly. Completed contracts fold away in the journal. Four optional caches introduce use-based Security: inspect with E, then spend picks to open; higher ranks use fewer picks. Start with the practice box by the town smith. Scout and cistern lookout sprites and NPC/enemy animation improved. Existing playtest saves remain compatible.

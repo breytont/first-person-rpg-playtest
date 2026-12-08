@@ -1,0 +1,6 @@
+sentries-motion.webp — original AI sprite sheet, generated for this project,
+then downsampled and registered. 352 × 176; four columns by two rows, with
+88-pixel square cells aligned to the last usable scanline. Upper row: scout.
+Lower row: cistern lookout. Columns: idle, stride/recover, raised wind-up,
+defeated. The three-quarter profile faces screen-right; the renderer mirrors
+against the direction of actual lateral travel.

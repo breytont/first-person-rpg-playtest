@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" shape-rendering="crispEdges">
+ <defs>
+  <pattern id="links" x="0" y="0" width="6" height="4" patternUnits="userSpaceOnUse">
+   <path fill="#757c78" d="M0 0h6v4H0z"/>
+   <path fill="#a2a697" d="M0 0h2v1H0zm3 2h2v1H3z"/>
+   <path fill="#454c51" d="M1 1h2v1H1zm3 2h2v1H4z"/>
+  </pattern>
+ </defs>
+ <path fill="#202226" d="M2 16h2v-5h3V8h4V6h7v3h4V6h7v2h5v3h2v5h2v7h-6v-2h-3v15h-4v1H15v-1h-4V21H8v2H2z"/>
+ <path fill="url(#links)" d="M4 17h2v-5h3V9h3V8h4v3h2v2h4v-2h2V8h4v1h4v3h2v5h2v4h-4v-2h-5v15h-3v1h-8v-1h-3V19H8v2H4z"/>
+ <path fill="#41393a" d="M12 9h3v3h2v2h6v-2h2V9h3v4h-3v3H15v-3h-3zm1 16h14v3H13z"/>
+ <path fill="#827359" d="M13 25h14v1H13z"/>
+ <path fill="#c2ae73" d="M18 24h5v5h-5z"/>
+ <path fill="#4a4240" d="M19 25h3v3h-3z"/>
+ <path fill="#c3c3ad" d="M11 12h2v2h-2zm18 0h2v2h-2zm-14 6h2v1h-2zm8 1h2v1h-2z"/>
+</svg>
