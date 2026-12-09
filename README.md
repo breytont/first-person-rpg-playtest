@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.12.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.12.0/)
+[Play v0.13.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.13.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -26,3 +26,7 @@ Start a new expedition to choose Warden, Scout, Spellwright, or Wayfarer and ass
 ### 0.12.0: Windbreak Ridge
 
 Follow the cairns beyond the camp on North Road to a wider outdoor area: a broken watch arch, a supply cache and a valley overlook. Arrival Court now shows its walls and paving and has hand-placed props and roaming instructors. All currently equipped weapons, bow draw, casting hands, arrows and spells use dedicated original sprites. Surfaces use reusable pixel textures. Your existing saves carry over.
+
+### 0.13.0: First-Person and Town Animation
+
+Seven weapons have original first-person sprites for ready, windup, release and recovery. Casting hands have separate poses. Patrol NPCs walk with dedicated frames in Arrival Court and Crossroads Town. Saves carry over.
