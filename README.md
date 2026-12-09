@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.14.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/windbreak-quarry/)
+[Play v0.15.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.15.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -38,3 +38,7 @@ Roaming NPCs pause at two points along their routes and resume on staggered sche
 ### 0.14.0: Windbreak Quarry
 
 Ask the Crossroads steward about the quarry survey. The Journal keeps directions beyond Windbreak Ridge, where a quiet footway and a guarded haul lane reach the old survey bench. The Vault Guardian now has a dedicated four-frame walk. Existing saves carry over.
+
+### 0.15.0: The Old Liftworks
+
+Press Z to crouch and learn Sneak by moving past enemies unnoticed. Explore the old working level below Windbreak Quarry, then release its counterweight to open a permanent route back onto the ridge. Existing saves carry over.
