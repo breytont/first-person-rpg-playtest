@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.13.1 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.13.1/)
+[Play v0.14.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.14.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -34,3 +34,7 @@ Seven weapons have original first-person sprites for ready, windup, release and 
 ### 0.13.1: Patrol Pacing
 
 Roaming NPCs pause at two points along their routes and resume on staggered schedules. The art and saves stay the same.
+
+### 0.14.0: Windbreak Quarry
+
+Ask the Crossroads steward about the quarry survey. The Journal keeps directions beyond Windbreak Ridge, where a quiet footway and a guarded haul lane reach the old survey bench. The Vault Guardian now has a dedicated four-frame walk. Existing saves carry over.

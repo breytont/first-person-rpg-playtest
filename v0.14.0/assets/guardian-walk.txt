@@ -1,0 +1,11 @@
+Vault guardian walk: original built-in image generation using the existing
+sentinel-idle.png as armor, proportions, and palette reference.
+Four walk poses: right contact, right passing, left contact, left passing.
+Registered left to right on the original 124 x 144 sprite grid, matching
+the idle art scale and boot baseline. No attack or other state is baked in.
+
+Brief: stocky guardian, mottled olive and bronze full plate, closed horned
+helmet, tattered olive cloth and low-held blunt stone cudgel. Dithered, muted
+original retro fantasy pixels. Preserve the same body angle and costume
+through all four distinct foot poses on a transparent 2-by-2 sheet.
+Use scripts/register-guardian-walk.py with the original RGBA sheet.
