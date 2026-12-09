@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.13.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.13.0/)
+[Play v0.13.1 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.13.1/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -30,3 +30,7 @@ Follow the cairns beyond the camp on North Road to a wider outdoor area: a broke
 ### 0.13.0: First-Person and Town Animation
 
 Seven weapons have original first-person sprites for ready, windup, release and recovery. Casting hands have separate poses. Patrol NPCs walk with dedicated frames in Arrival Court and Crossroads Town. Saves carry over.
+
+### 0.13.1: Patrol Pacing
+
+Roaming NPCs pause at two points along their routes and resume on staggered schedules. The art and saves stay the same.
