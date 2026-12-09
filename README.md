@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.14.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.14.0/)
+[Play v0.14.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/windbreak-quarry/)
 
 This repository contains public browser builds, not the development workspace.
 
