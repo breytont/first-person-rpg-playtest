@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.11.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.11.0/)
+[Play v0.12.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.12.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -22,3 +22,7 @@ The Field Kit is gone. Open inventory, stats, magic, map, journal, or settings d
 ### 0.11.0: First Steps
 
 Start a new expedition to choose Warden, Scout, Spellwright, or Wayfarer and assign seven base attributes. Practice and ask for directions at Arrival Court, then take the open north gate into Crossroads Town. Press U for a surveyed local map and the regional route chart. Mercantile, Light Armor, and Heavy Armor are now trainable. Existing saves preserve location, quests, gear, ranks, and lock work.
+
+### 0.12.0: Windbreak Ridge
+
+Follow the cairns beyond the camp on North Road to a wider outdoor area: a broken watch arch, a supply cache and a valley overlook. Arrival Court now shows its walls and paving and has hand-placed props and roaming instructors. All currently equipped weapons, bow draw, casting hands, arrows and spells use dedicated original sprites. Surfaces use reusable pixel textures. Your existing saves carry over.

@@ -3,20 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121715"><title>The Undercroft | First Person RPG</title>
-<link rel="stylesheet" href="./v0.11.0/style.css">
+<link rel="stylesheet" href="./v0.12.0/style.css">
 </head><body><main id="stage" aria-label="The Undercroft first-person RPG">
 <canvas id="view" width="768" height="432" tabindex="0" aria-label="First-person view. Press I for inventory, J for journal, or Escape for pause."></canvas>
 <div id="cross" aria-hidden="true">+</div><div id="hit" aria-hidden="true"></div>
-<div id="swordStage"><svg id="sword" viewBox="0 0 210 310" aria-hidden="true"><g class="sword-normal"><path d="M89 265 106 52 126 19 145 52 125 265Z" fill="#151c1d" stroke="#0a0f11" stroke-width="6"/><path d="m97 231 15-180 14-25 13 26-20 180z" fill="#9eaaa4"/><path d="m126 26 13 26-20 180-9 0z" fill="#d0ccb4"/><path d="m67 232 76-7 8 13-87 9z" fill="#c3a365" stroke="#393124" stroke-width="4"/><path d="m96 242 22-2-8 50-18 1z" fill="#554434"/><path d="m86 282 30-3-2 18-25 5z" fill="#a88454"/></g>
-<g class="weapon-model" data-model="boar-spear" stroke-linejoin="round"><path d="M98 308 115 82h14l-14 226z" fill="#80643e" stroke="#262218" stroke-width="5"/><path d="m106 96 6-36 22-51 11 48-13 39z" fill="#aeb9aa" stroke="#293430" stroke-width="5"/><path d="m122 86 12-67 7 39-11 27z" fill="#d2d4b9"/><path d="m100 271 17 1m-16-12 17 1m-11-128 16-1m-16-11 17-1" stroke="#af8851" stroke-width="6"/></g>
-<g class="weapon-model" data-model="quarry-maul" stroke-linejoin="round"><path d="M97 309 115 124h19l-19 185z" fill="#725637" stroke="#241e16" stroke-width="6"/><path d="m53 85 22-22 75-8 32 22 4 47-20 30-96 2-23-22z" fill="#5e6e67" stroke="#252d2a" stroke-width="7"/><path d="m56 87 21-21 73-7 18 12-81 19z" fill="#a4aa88"/><path d="m90 97-5 44 79-3 10-17-7-36z" fill="#768677"/><path d="m101 302 18 1m-17-15 17 1m-15-14 16 1" stroke="#a68650" stroke-width="8"/></g>
-<g class="weapon-model" data-model="iron-knife" stroke-linejoin="round"><path d="m100 268 12-65 19 3-12 69z" fill="#654832" stroke="#241c15" stroke-width="5"/><path d="m99 209 13-58 25-33 7 43-19 47z" fill="#aab2a6" stroke="#25302c" stroke-width="5"/><path d="m111 198 25-70 4 32-17 38z" fill="#d4d3ba"/><path d="m87 202 52 1 3 11-58-2z" fill="#b89559" stroke="#3a2d1d" stroke-width="4"/><path d="m95 267 27 1-1 12-27-1z" fill="#9e7d49"/></g><g class="weapon-model" data-model="hunting-bow">
-<path d="M71 306 Q136 250 144 164 Q148 79 83 20" fill="none" stroke="#231e13" stroke-width="16" stroke-linecap="round"/>
-<path d="M71 306 Q136 250 144 164 Q148 79 83 20" fill="none" stroke="#ad7747" stroke-width="8" stroke-linecap="round"/>
-<path d="M71 306 73 162 83 20" fill="none" stroke="#e1d4ad" stroke-width="2"/>
-<path d="m72 160 92-31" stroke="#b28559" stroke-width="4"/><path d="m160 125 19-1-12 13z" fill="#bac1ad" stroke="#2d352d" stroke-width="2"/>
-<path d="m140 150-3 29" stroke="#664a31" stroke-width="13"/></g></svg>
-<svg id="castHands" viewBox="0 0 270 240" aria-hidden="true"><path d="M86 238 102 172 87 111l9-12 22 20 15 12 9-38 13 1 3 38 9-52 13 3-3 52 15-40 13 7-13 58-22 29-5 49z" fill="#ac7658" stroke="#392a22" stroke-width="7" stroke-linejoin="round"/><path d="m89 238 12-46 70 14-6 32" fill="#383941" stroke="#231f25" stroke-width="5"/><circle cx="148" cy="74" r="17" fill="currentColor" opacity=".75"/><path d="M148 40l5 24 18 10-18 5-5 19-7-19-17-5 18-8z" fill="#fff4c8"/></svg></div>
+<div id="swordStage" aria-hidden="true"><img id="sword" alt="" draggable="false"><img id="castHands" alt="" draggable="false"></div>
 <div id="topHUD"><span id="floor"></span><span id="quest"></span></div>
 <div id="interact"></div><span class="look-hint" aria-hidden="true">Mouse to aim · click for captured aim</span>
 <p id="rankNotice" role="status"></p><p id="message" role="status" aria-live="polite"></p>
@@ -30,7 +21,7 @@
  <div class="commands"><button id="stats" aria-expanded="false">Stats <kbd>C</kbd></button><button id="magic" aria-expanded="false">✦ <span id="spellHUD">Magic</span> <kbd>M</kbd></button><button id="mapButton" aria-expanded="false">Map <kbd>U</kbd></button><button id="inventory" aria-expanded="false">Inventory <kbd>I</kbd></button><button id="journal" aria-expanded="false">Journal <kbd>J</kbd></button><button id="pause" aria-expanded="false">Pause <kbd>Esc</kbd></button></div>
 </section>
 <div id="veil"><section id="intro" class="intro">
- <p class="eyebrow" id="overline">FIRST PERSON RPG / PLAYTEST 0.11.0</p>
+ <p class="eyebrow" id="overline">FIRST PERSON RPG / PLAYTEST 0.12.0</p>
  <h1 id="overlayTitle">The Undercroft</h1><p id="overlayText">Choose your class at Arrival Court. Learn the basics at your own pace, then enter Crossroads Town.</p>
  <div class="introActions" id="introActions"><button id="start" class="primary">New expedition</button><button id="resume" class="primary" hidden>Continue saved run</button></div>
  <div id="characterCreator" hidden></div><p id="startNote">WASD move · Shift sprint · Space jump · G guard · I inventory · J journal</p>
@@ -52,4 +43,4 @@
  <div id="pane"></div>
  <p id="menuNotice" aria-live="polite"></p>
 </section></div>
-</main><script type="module" src="./v0.11.0/main.mjs"></script></body></html>
+</main><script type="module" src="./v0.12.0/main.mjs"></script></body></html>
