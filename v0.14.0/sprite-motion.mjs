@@ -1,5 +1,6 @@
 // Draw-time animation only. Sim remains authoritative for movement, attacks and
 // saves. Advance strides by terrain-resolved movement, not AI state or wall time.
+export const GUARDIAN_WALK_ATLAS=new URL('./assets/guardian-walk.webp',import.meta.url).href;
 const MAX_STEP_TIME=.18;
 const MIN_TRAVEL_SPEED=.045;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -69,6 +70,11 @@ export function enemyMotion(actor,trace,time,right,reduced=false,telegraph=.50){
  const index=down?3:wind?2:recoil||actor.phase==='lunge'||(moving&&cycle>.06)?1:0;
  if(conf.side&&!down&&trace.moving)trace.mirror=sideFacing(trace,right);
  const mirror=conf.side&&(trace.mirror??false);
+ // The guardian has a dedicated four-frame walk cycle. The original combat
+ // sheet is still authoritative for attack, hit recovery, and defeated poses.
+ if(actor.type==='brute'&&moving&&!reduced&&(actor.phase==='patrol'||actor.phase==='chase')&&!(actor.hit>0)){
+  return {index,walkFrame:Math.floor(phaseFor(trace.distance,1.05)*4),mirror:false,height:1,shear:0,hover:0};
+ }
  // Preserve combat silhouette switches in reduced-motion mode. Remove idle
  // breathing, gait distortions and hover oscillation without moving hitboxes.
  if(down||reduced)return {index,mirror,height:1,shear:0,hover:!down&&conf.hover?.23:0};
@@ -93,7 +99,7 @@ const manner={
 };
 const personStride={guard:.86,civilian:.75};
 export function personMotion(actor,trace,time,right,reduced=false){
- const moving=trace.moving&&!!actor.wander;
+ const moving=trace.moving&&!!actor.wander&&actor.walking!==false;
  if(reduced)return {height:1,shear:0,mirror:false,walkFrame:null,walkMirror:false};
  const wave=phaseFor(trace.distance,.39)*2*Math.PI;
  const side=sideFactor(trace,right);

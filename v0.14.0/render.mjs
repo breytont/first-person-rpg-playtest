@@ -1,7 +1,7 @@
 import {W,Z,UPPER,STEPS,FRONT,JOIN,STAIR_MIN,STAIR_MAX,ZONES,BASIN,ENEMY_TYPES} from './world.mjs';
 import {CAST,PERSON_ATLAS,FOE_ATLAS,FOE_ROWS,INNKEEPER,PERSON_WALK_ATLAS,PERSON_WALK_ROWS} from './cast.mjs';
 import {residentPose} from './frontier.mjs';
-import {createSpriteMotion,enemyMotion,personMotion,personVertex,effectMotion} from './sprite-motion.mjs';
+import {createSpriteMotion,enemyMotion,personMotion,personVertex,effectMotion,GUARDIAN_WALK_ATLAS} from './sprite-motion.mjs';
 const STEP_COUNT=STEPS;
 const SENTRY_ROWS=Object.freeze({scout:0,lookout:1});
 const COLLIDERS=[[-6.18,-5.65,-3.95,-3.42],[5.62,6.15,-3.95,-3.42],[-6.18,-5.65,.80,1.33],[5.62,6.15,.80,1.33]];
@@ -74,9 +74,21 @@ void main(){
    float plank=fract(uv.x/.31),grain=hash(floor(uv*vec2(58.,9.)));
    color*=mix(.68,.91+grain*.19,smoothstep(.0,.09,min(plank,1.-plank)));
  }
- if(e.z>7.5&&materialsReady>.5){
+ if(e.z>7.5&&e.z<8.5&&materialsReady>.5){
   vec2 uv=abs(n.y)>.5?world.xz:vec2(abs(n.x)>.5?world.z:world.x,-world.y);
   color*=atmosphereTile(uv/1.62,vec2(1.,1.))*1.35;
+ }
+ if(e.z>8.5&&materialsReady>.5){
+   // The faces cut into the quarry have narrow stone strata; the yard floor
+   // keeps its earth texture. Layer cracks stay attached to model coordinates.
+   vec2 face=vec2(abs(n.x)>.5?world.z:world.x,-world.y);
+   vec2 uv=abs(n.y)>.5?world.xz:face;
+   float grain=hash(floor(uv*27.));
+   float wave=face.y*3.8+sin(face.x*.86)*.18+sin(face.x*2.91)*.07;
+   float seam=smoothstep(.025,.14,fract(wave));
+   float layer=hash(vec2(floor(wave),11.0));
+   vec3 stone=atmosphereTile(uv/2.35,vec2(1.,1.));
+   color*=(.66+.29*seam+.10*layer+.14*grain)*(vec3(.61)+stone*.68);
  }
  float pale=.71+max(0.,dot(normalize(n),normalize(vec3(-.45,.85,.4))))*.48;
  float fi=.83+.09*sin(t*9.)+.06*sin(t*17.);
@@ -292,9 +304,12 @@ function ridgeTrail(){
  const a=[];
  box(a,0,-.135,0,34,.22,35,[.35,.42,.29],5);
  const trail=[[0,6.8],[.7,5.26],[1.85,3.78],[2.54,2.01],[3.15,.16],[3.36,-2.91],[3.4,-5.34],[4.72,-6.12],[6.20,-6.96],[8.28,-8.18]];
- for(let i=1;i<trail.length;i++){
-  const [x,z]=trail[i-1],[xx,zz]=trail[i],dx=xx-x,dz=zz-z;
-  cube(a,[0,0,0],[1.42,.035,Math.hypot(dx,dz)+.49],[.52,.46,.33],5,{x:(x+xx)/2,y:-.018+(i%3)*.002,z:(z+zz)/2,yaw:Math.atan2(-dx,dz)});
+ layTrail(a,trail,1.42,[.52,.46,.33]);
+ if(ZONES.ridge.things.some(o=>o.id==='ridgeQuarry')){
+  // Worn wheel ruts branch behind the watch arch, leaving its overlook trail intact.
+  const quarrySpur=[[3.4,-5.34],[3.7,-5.60],[2.88,-6.46],[-.55,-6.45],[-4.99,-6.51],[-5.25,-7.18],[-7.65,-7.18],[-7.72,-8.30]];
+  layTrail(a,quarrySpur,1.04,[.48,.43,.33]);
+  for(const dx of [-.31,.31])layTrail(a,quarrySpur.map(([x,z])=>[x,z+dx]),.12,[.43,.39,.29],-.011);
  }
  box(a,2.33,-.020,-4.42,3.34,.041,4.03,[.48,.44,.34],5);
  // The rim is traced by low rocks while land and treelines continue beyond it.
@@ -309,6 +324,47 @@ function ridgeTrail(){
  }
  for(const [x,z,scale] of [[-7,6,1.3],[11.7,3.5,1.64],[-10.8,-3,1.54],[11.1,-5,1.91],[-4.4,-11.2,1.7],[3.5,-12.1,1.54],[-10.8,-6,1.65]])tree(a,x,z,scale);
  return a;
+}
+function layTrail(a,points,width,tint,level=-.018){
+ for(let i=1;i<points.length;i++){
+  const [x,z]=points[i-1],[xx,zz]=points[i],dx=xx-x,dz=zz-z;
+  cube(a,[0,0,0],[width,.035,Math.hypot(dx,dz)+width*.34],tint,5,
+   {x:(x+xx)/2,y:level+(i%3)*.002,z:(z+zz)/2,yaw:Math.atan2(-dx,dz)});
+ }
+}
+function quarryYard(){
+ const a=[], earth=[.44,.39,.32],dust=[.57,.50,.40],timber=[.35,.27,.20], face=[.54,.49,.43];
+ // A worn bowl of stone and ochre dust, with narrow screen-side shortcuts.
+ box(a,0,-.135,0,36,.22,36,earth,5);
+ for(const [x,z,w,d,h] of [[-13.6,-1,10.6,21,4.8],[13.55,-3.4,11,20,5.9],[-9.1,-14,13.6,10,5.8],[6.3,-15.5,18.1,12,7.2]]){
+  peakedRoof(a,x,z,-.30,w,d,h,[.44,.44,.40]);
+ }
+ layTrail(a,[[0,6.95],[0,4.36],[-3.02,2.02],[-4.59,.55],[-4.65,-3.37],[-2.40,-5.25],[.53,-6.43]],1.87,dust);
+ layTrail(a,[[0,4.36],[2.98,2.28],[4.55,.29],[4.95,-3.51],[3.32,-5.17],[.53,-6.43]],1.16,[.50,.44,.35]);
+ const z=ZONES.quarry;
+ for(const w of z.walls){
+  const wd=w.x1-w.x0,dp=w.z1-w.z0,x=(w.x0+w.x1)/2,z=(w.z0+w.z1)/2,base=w.y0??0,h=w.y1-base;
+  const wood=['timber','screen','bench'].includes(w.kind), natural=['rock','ledge','rubble','spoil'].includes(w.kind);
+  box(a,x,base+h*.5,z,wd,h,dp,wood?timber:natural?[.62,.59,.54]:face,wood?6:natural?9:0);
+  if(natural)box(a,x,w.y1+.022,z,wd*.95,.065,dp*.89,[.55,.50,.44],8);
+  if(w.kind==='screen')for(let i=0;i<4;i++){
+   const along=wd>dp, n=-.45+.30*i;
+   box(a,x+(along?n*wd:0),base+h*.5,z+(along?0:n*dp),along?.09:wd+.055,h+.07,along?dp+.055:.09,timber,6);
+  }
+  if(w.kind==='stone')box(a,x,w.y1+.036,z,wd+.08,.084,dp+.08,[.58,.53,.46],0);
+ }
+ const bench=z.things.find(o=>o.id==='quarrySurvey');
+ if(bench){
+  const {x,z}=bench;
+  box(a,x,-.010,z+1.00,3.70,.036,3.57,[.59,.53,.44],0);
+  // Three-sided roof marks the survey desk without gating either approach.
+  for(const dx of [-1.52,1.52])for(const dz of [-1.39,.71])box(a,x+dx,1.27,z+dz,.13,2.54,.14,timber,6);
+  box(a,x,2.51,z-.36,3.20,.20,2.24,timber,6);
+  peakedRoof(a,x,z-.36,2.62,3.69,2.65,.44,[.41,.29,.21]);
+  for(const dx of [-1.15,1.15])box(a,x+dx,.31,z-.35,.52,.60,.54,[.48,.38,.30],6);
+ }
+ for(const [x,z,k] of [[-11,-5,1.5],[10.28,-7.4,1.65],[11.2,2.86,1.39],[-10.4,6.4,1.65],[-6.46,-10.9,1.45]])tree(a,x,z,k);
+ return new Float32Array(a);
 }
 function outside(zone){
  const a=[],town=zone==='town',soil=town?[.42,.45,.32]:[.34,.44,.31],path=[.55,.49,.36];
@@ -471,6 +527,18 @@ function scenery(s){
    box(out,.34,.45,-5.01,.23,.43+(1-flick)*.18,.19,[.91,.38,.13],2);
   }
   if(o.kind==='portal'){
+   if(o.gate==='quarry-arch'){
+    const edge=[.55,.51,.44],wood=[.34,.27,.20];
+    for(const side of [-1,1]){
+     for(let i=0;i<4;i++)box(out,x+side*.78,y+.29+i*.54,z,.48-.05*(i%2),.54,.70,edge,0);
+     box(out,x+side*.66,y+2.31,z,.55,.23,.74,edge,0);
+     box(out,x+side*.57,y+1.36,z+.39,.10,2.26,.11,wood,6);
+    }
+    box(out,x,y+2.51,z,2.12,.30,.77,edge,0);
+    box(out,x-.15,y+2.11,z+.405,1.09,.28,.045,[.46,.29,.19],6);
+    box(out,x,y+.023,z,1.16,.044,1.14,[.49,.44,.38],0);
+    continue;
+   }
    if(o.gate==='trail'){
     for(const side of [-1,1]){
      cube(out,[x+side*.69,y+.42,z],[.54,.84,.48],[.52,.49,.35],0,null,side*.1);
@@ -494,7 +562,10 @@ function scenery(s){
    box(out,x,1.24,z+.098,.34,.34,.025,[.46,.23,.17],1);
    box(out,x,1.24,z+.117,.15,.15,.018,[.75,.60,.39],1);
   }
-  if(o.kind==='marker'){
+  if(o.id==='quarrySign'){
+   for(const dx of [-.38,.38])box(out,x+dx,.63,z,.096,1.26,.12,[.44,.30,.20],6);
+   box(out,x,1.20,z,1.19,.48,.11,[.36,.27,.19],6);
+  }else if(o.kind==='marker'){
    cube(out,[x,y+.34,z],[.38,.69,.28],[.57,.52,.40],0,null,-.07);
    box(out,x,y+.67,z,.43,.11,.34,[.65,.59,.46]);
   }
@@ -570,6 +641,24 @@ function scenery(s){
     box(out,x+side*.43,y+.32,z+.91,.095,.095,.98,wood,6);
     box(out,x+side*.61,y+.35,z-.12,.14,.56,.56,[.35,.29,.21],6);
    }
+  }
+  if(o.kind==='rubble'||o.kind==='orepile'){
+   for(const [dx,dz,w,h] of [[-.23,.15,.39,.24],[.15,-.08,.48,.39],[.46,.18,.29,.20],[-.06,-.24,.28,.16]]){
+    cube(out,[x+dx,y+h*.52,z+dz],[w,h,w*.82],rock,8,null,dz*.8,dx*.6);
+   }
+  }
+  if(o.kind==='hoist'){
+   const dark=[.34,.27,.21],metal=[.45,.39,.32];
+   for(const side of [-1,1]){
+    box(out,x+side*.75,y+1.39,z,.19,2.78,.20,dark,6);
+    cube(out,[x+side*.57,y+2.15,z],[.16,1.00,.19],wood,6,null,-side*.44);
+    box(out,x+side*.75,y+.12,z,.36,.24,.45,rock,0);
+   }
+   box(out,x,y+2.72,z,1.97,.22,.24,wood,6);
+   box(out,x+.14,y+1.84,z-.03,.034,1.52,.034,[.66,.55,.37],1);
+   box(out,x+.14,y+1.05,z-.09,.15,.18,.12,metal,1);
+   box(out,x+.14,y+.42,z-.14,.46,.62,.42,dark,6);
+   for(const h of [.22,.59])box(out,x+.14,y+h,z-.14,.49,.06,.44,metal,1);
   }
   if(o.kind==='planter'){
    box(out,x,y+.19,z,.73,.38,.55,wood,6);
@@ -652,7 +741,7 @@ export function createRenderer(canvas){
  const u=['transform','eye','tex','t','crypt','materialTex','materialsReady'].map(k=>gl.getUniformLocation(program,k));gl.uniform1i(u[2],0);gl.uniform1i(u[5],1);
  const dynamic=gl.createBuffer(),rooms={},motion=createSpriteMotion();
  function buffer(b){const mesh=b instanceof Float32Array?b:new Float32Array(b),id=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,id);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);return{id,count:mesh.length/12}}
- rooms.hub=buffer(hub());rooms.closed=buffer(crypt(false));rooms.open=buffer(crypt(true));rooms.sump=buffer(sump());rooms.town=buffer(outside('town'));rooms.road=buffer(outside('road'));rooms.barrow=buffer(barrow());rooms.inn=buffer(inn());rooms.arrival=buffer(arrivalCourt());rooms.ridge=buffer(ridgeTrail());
+ rooms.hub=buffer(hub());rooms.closed=buffer(crypt(false));rooms.open=buffer(crypt(true));rooms.sump=buffer(sump());rooms.town=buffer(outside('town'));rooms.road=buffer(outside('road'));rooms.barrow=buffer(barrow());rooms.inn=buffer(inn());rooms.arrival=buffer(arrivalCourt());rooms.ridge=buffer(ridgeTrail());if(ZONES.quarry)rooms.quarry=buffer(quarryYard());
  function setImage(tx,img){
   gl.bindTexture(gl.TEXTURE_2D,tx);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
@@ -676,6 +765,7 @@ export function createRenderer(canvas){
  const castAtlas=texture(keeperArt(),PERSON_ATLAS);
  const walkAtlas=texture(keeperArt(),PERSON_WALK_ATLAS);
  const foesAtlas=texture(drawSpriteFrame(false,false,false),FOE_ATLAS);
+ const guardianWalk=texture(nullPixel(),GUARDIAN_WALK_ATLAS);
  const sentryAtlas=texture(drawSpriteFrame(false,false,false),'./assets/sentries-motion.webp');
  function signArt(){
   const c=document.createElement('canvas');c.width=160;c.height=56;
@@ -693,6 +783,7 @@ export function createRenderer(canvas){
   lines.forEach((x,i)=>g.fillText(x,w/2,lines.length===1?h*.65:22+i*22));return c;
  }
  const innSign=texture(board(['WAYFARER INN'],'#382d22','#e4c38d'));
+ const quarryNotice=texture(board(['WORK YARD','‹ CART ROAD · FOOTWAY ›'],'#42382a','#e5cf99',64,213));
  const chalk=texture(board(['ROOMS: 3 GOLD','BOOTS BY THE HEARTH'],'#30342e','#e0dbc4'));
 
  const people=Object.fromEntries(['keeper','merchant','guard','quest','civilian'].map(role=>[role,texture(keeperArt(role))]));
@@ -705,8 +796,8 @@ export function createRenderer(canvas){
   const w=Math.max(320,Math.min(1152,Math.round(canvas.clientWidth*(window.devicePixelRatio||1)))),h=Math.max(210,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   const pl=s.player,{m,s:right}=matrix(pl,w/h),staticRoom=s.zone==='crypt'?rooms[s.open?'open':'closed']:rooms[s.zone];
-  const region={hub:0,crypt:1,sump:2,town:3,road:4,barrow:5,inn:6,arrival:3,ridge:4}[s.zone];
-  if(region===3||region===4)gl.clearColor(.56,.70,.73,1);else gl.clearColor(.068,.091,.09,1);
+  const region={hub:0,crypt:1,sump:2,town:3,road:4,barrow:5,inn:6,arrival:3,ridge:4,quarry:4}[s.zone];
+  if(s.zone==='quarry')gl.clearColor(.68,.70,.67,1);else if(region===3||region===4)gl.clearColor(.56,.70,.73,1);else gl.clearColor(.068,.091,.09,1);
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(u[0],false,m);gl.uniform3f(u[1],pl.x,pl.viewY??pl.y+1.61,pl.z);gl.uniform1f(u[3],s.time);gl.uniform1f(u[4],region);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,materials);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u[6],materials.isAtlasReady?1:0);
@@ -734,9 +825,16 @@ export function createRenderer(canvas){
   if(campProps.isAtlasReady) for(const prop of ZONES[s.zone].scenery??[]){
    const yaw=prop.yaw??0,axis=[Math.cos(yaw),Math.sin(yaw)];
    if(prop.kind==='banner')quad(campProps,{...prop,y:(prop.y??0)+1.1},1.17,1.35,axis,rect(0,0,2,1));
-   if(prop.kind==='lantern')quad(campProps,{...prop,y:(prop.y??0)+1.13},.41,.48,sideAxis,rect(1,0,2,1));
+   if(prop.kind==='lantern'){
+    const offset=norm([pl.x-prop.x,0,pl.z-prop.z]);
+    quad(campProps,{...prop,x:prop.x+offset[0]*.10,y:(prop.y??0)+1.13,z:prop.z+offset[2]*.10},.41,.48,sideAxis,rect(1,0,2,1));
+   }
   }
   if(s.zone==='town')quad(innSign,{x:5.17,y:2.48,z:-.729},1.22,.29,[1,0]);
+  if(s.zone==='quarry'){
+   const sign=ZONES.quarry.things.find(o=>o.id==='quarrySign');
+   if(sign)quad(quarryNotice,{x:sign.x,y:.96,z:sign.z+.063},1.09,.45,[1,0]);
+  }
   if(s.zone==='inn')quad(chalk,{x:-1.84,y:1.28,z:-5.290},1.32,.41,[1,0]);
   const sign=ZONES[s.zone].things.find(o=>o.kind==='sign');
   if(sign){
@@ -755,7 +853,9 @@ export function createRenderer(canvas){
    const pose=enemyMotion(e,motion.sample(e,s.time),s.time,sideAxis,reduced,ENEMY_TYPES[e.type].windup),i=pose.index;
    const hit=e.hit>0?[1.32,.68,.63]:undefined,row=FOE_ROWS[e.type];
    const sentryRow=SENTRY_ROWS[e.type];
-   if(sentryAtlas.isAtlasReady&&Number.isInteger(sentryRow)){
+   if(e.type==='brute'&&guardianWalk.isAtlasReady&&Number.isInteger(pose.walkFrame)){
+    actor(e,guardianWalk,1.83,2.20,rect(pose.walkFrame,0,4,1),hit,pose);
+   }else if(sentryAtlas.isAtlasReady&&Number.isInteger(sentryRow)){
     actor(e,sentryAtlas,1.31,1.83,rect(i,sentryRow,4,2),hit,pose);
    }else if(foesAtlas.isAtlasReady&&Number.isInteger(row)){
     const sizes=[[1.90,1.90],[2.18,2.18],[2.08,2.08]];

@@ -1,6 +1,6 @@
 import {startCharacter,makeState,SAVE_KEY,AUTO_KEY,questText,say,setLook,targets,interact,equip,heal,attack,castSpell,selectSpell,step,encode,decode,skillGoal,talkChoice,trade,equipArmor,safeForProgressSave,travelBenefits} from './sim.mjs';
 import {WEAPONS,ZONES,UPPER,ARMOR,waterAt} from './world.mjs';
-import {dialogue,SIDE_TITLE,SIDE_STEPS,SIDE_HUD,BORDER_STEPS,BORDER_HUD,COURIER_STEPS,COURIER_HUD,INN_HUD,INN_STEPS,INN_TITLE,shop,shopStock} from './town.mjs';
+import {dialogue,SIDE_TITLE,SIDE_STEPS,SIDE_HUD,BORDER_STEPS,BORDER_HUD,COURIER_STEPS,COURIER_HUD,INN_HUD,INN_STEPS,INN_TITLE,QUARRY_TITLE,QUARRY_STEPS,QUARRY_HUD,QUARRY_DIRECTIONS,shop,shopStock} from './town.mjs';
 import {createRenderer} from './render.mjs';
 import {FRAME_STEP,blend,bladePose} from './feel.mjs';
 import {handSprite,HAND_ART} from './hand-motion.mjs';
@@ -99,7 +99,7 @@ function load(lock=false,slot='latest'){
 }
 function mainMenu(dead=false){
  active=false;wantLook=false;freeLook.reset();held.clear();releaseLook();
- $('veil').hidden=false;$('overline').textContent=dead?'EXPEDITION ENDED':'FIRST PERSON RPG / PLAYTEST 0.13.0';
+ $('veil').hidden=false;$('overline').textContent=dead?'EXPEDITION ENDED':'FIRST PERSON RPG / PLAYTEST 0.14.0';
  creation=null;$('intro').classList.remove('creating');$('characterCreator').hidden=true;$('introActions').hidden=false;$('startNote').hidden=false;
  $('overlayTitle').textContent=dead?'You fell in the undercroft':'The Undercroft';
  $('overlayText').textContent=dead?'Load your last save or begin a new expedition.':'Choose your class at Arrival Court. Learn the basics at your own pace, then enter Crossroads Town.';
@@ -240,10 +240,11 @@ function renderPanel(){
     ['courier','The courier’s dispatch',COURIER_STEPS[s.jobs.courier],s.jobs.courier===2,s.jobs.courier>0],
     ['main','The keeper’s relic',questText(s),s.quest===4,true],
     ['inn',INN_TITLE,INN_STEPS[s.innJob],s.innJob===3,s.innJob>0],
+    ['quarry',QUARRY_TITLE,QUARRY_STEPS[s.quarryJob],s.quarryJob===3,s.quarryJob>0],
     ['side',SIDE_TITLE,SIDE_STEPS[s.side],s.side===3,s.side>0]
   ];
   for(const [key,title,text,done,canTrack] of story){
-   if(key==='inn'&&!s.innJob)continue;
+   if((key==='inn'||key==='quarry')&&!canTrack)continue;
    const row=el('section','','folio-entry');
    row.append(el('h4',title),el('p',text));
    if(!done&&canTrack){
@@ -259,7 +260,13 @@ function renderPanel(){
   if(closed){finished.textContent='Completed contracts ('+closed+')';folio.append(completed);}
   const route=box('On the road');const tracked=story.find(([key,,,done,canTrack])=>key===s.tracking&&!done&&canTrack);
   route.append(el('p',ZONES[s.zone].name,'chapter-location'),el('p',(tracked?'Tracking: '+tracked[1]:'No active contract tracked.')),button('Open local map',()=>{showPanel('map',false);document.querySelector('[data-page=map]')?.focus();}));
-  side.append(route);journal.append(folio,side);pane.append(journal);return;
+  side.append(route);
+  if(s.quarryJob>0){
+   const directions=box('Steward’s route notes');
+   directions.append(el('p',QUARRY_DIRECTIONS,'route-note'));
+   side.append(directions);
+  }
+  journal.append(folio,side);pane.append(journal);return;
  }else{
   const run=box('Expedition'),settings=box('Controls and motion');
   const buttons=el('div','','actions'),manual=button('Load manual save',()=>load(true,'manual')),auto=button('Load autosave',()=>load(true,'auto'));
@@ -290,7 +297,7 @@ function renderPanel(){
 function paintHUD(now){
  const p=s.player,loc=s.zone==='hub'?(p.y>UPPER-.13?'Waystation · upper gallery':p.y>.08?'Waystation · stairs':'Waystation · lower hall'):s.zone==='sump'?(waterAt(s.zone,p.x,p.z)?'Cistern · shallows':'Cistern · dry ledge'):ZONES[s.zone].name;
  const text=active&&!panel?targets(s)[0]?.label??'':'',toast=active&&!panel&&now<noticeUntil?notice:'';
- const quest=s.zone==='arrival'?'Explore the court or take the north gate into town.':s.tracking==='side'?SIDE_HUD[s.side]:s.tracking==='border'?BORDER_HUD[s.jobs.border]:s.tracking==='courier'?COURIER_HUD[s.jobs.courier]:s.tracking==='inn'?INN_HUD[s.innJob]:questText(s);
+ const quest=s.zone==='arrival'?'Explore the court or take the north gate into town.':s.tracking==='side'?SIDE_HUD[s.side]:s.tracking==='border'?BORDER_HUD[s.jobs.border]:s.tracking==='courier'?COURIER_HUD[s.jobs.courier]:s.tracking==='inn'?INN_HUD[s.innJob]:s.tracking==='quarry'?QUARRY_HUD[s.quarryJob]:questText(s);
  const tag=[loc,text,p.hp,Math.floor(p.magicka),p.arrows,p.spell,readyMagic,Math.floor(p.stamina),p.tonics,p.gold,p.weapon,s.quest,quest,toast].join('|');
  if(lastHUD!==tag){
   lastHUD=tag;$('floor').textContent=loc.toUpperCase();$('interact').textContent=text?'E  '+text:'';

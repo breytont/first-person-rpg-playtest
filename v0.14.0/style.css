@@ -241,3 +241,5 @@ h3{font-size:1.23rem;color:var(--gold);margin-bottom:7px}
 #swordStage[data-school="restoration"] #castHands.pose-art[data-phase="release"]{filter:drop-shadow(0 0 13px #83d6a5a1)}
 #sword.pose-art,#sword.pose-art[data-weapon="hunting-bow"]{bottom:0;left:auto;right:-2%;aspect-ratio:3/2;
   height:clamp(160px,49dvh,442px);max-width:79vw}
+
+.route-note{font:1rem/1.55 Georgia,serif;margin:.35em 0 .18em}

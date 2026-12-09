@@ -23,9 +23,9 @@ export const FRONTIER={
   prop('lantern',-1.45,-5.89),prop('lantern',1.45,-5.89),
   prop('banner',-4.57,-2.84),prop('cairn',5.46,1.32)
  ],things:[
-  actor('arrival-guide','the arrival guide','guard',1.11,3.62,{wander:[.64,.53,.80,1.1]}),
-  actor('arrival-trainer','the practice marshal','guard',-3.43,-.38,{wander:[.65,.55,2.66,1.05]}),
-  actor('arrival-runner','the route runner','civilian',4.72,2.25,{wander:[.72,.61,1.95,1.18]}),
+  actor('arrival-guide','the arrival guide','guard',1.11,3.62,{wander:[.64,.53,.80,1.1],stops:[3.8,2.0,.55]}),
+  actor('arrival-trainer','the practice marshal','guard',-3.43,-.38,{wander:[.65,.55,2.66,1.05],stops:[2.0,3.2,3.1]}),
+  actor('arrival-runner','the route runner','civilian',4.72,2.25,{wander:[.72,.61,1.95,1.18],stops:[2.7,1.6,1.8]}),
   {id:'practicePost',kind:'practice',x:-3.65,y:0,z:-2.70,label:'Examine the practice post'},
   portal('arrivalTown','Enter Crossroads Town',0,-6.91,'town-gate')
  ]},
@@ -42,10 +42,10 @@ export const FRONTIER={
   actor('hunter','the courier','quest',-2.65,3.83),
   actor('provisioner','the provisioner','merchant',3.44,2.04),
   actor('smith','the smith','merchant',-4.96,2.73),
-  actor('north-guard','the gate guard','guard',-1.78,-5.58,{wander:[.76,.52,.14,.99]}),
-  actor('square-guard','the watch guard','guard',2.54,-4.40,{wander:[.72,.57,1.85,1.05]}),
-  actor('resident-gardener','the gardener','civilian',-5.49,1.85,{wander:[.49,.52,1.18,1.0]}),
-  actor('resident-traveler','the traveler','civilian',2.26,4.65,{wander:[1.08,.70,.64,1.14]}),
+  actor('north-guard','the gate guard','guard',-1.78,-5.58,{wander:[.76,.52,.14,.99],stops:[4.4,2.7,.78]}),
+  actor('square-guard','the watch guard','guard',2.54,-4.40,{wander:[.72,.57,1.85,1.05],stops:[2.6,3.9,3.55]}),
+  actor('resident-gardener','the gardener','civilian',-5.49,1.85,{wander:[.49,.52,1.18,1.0],stops:[4.2,2.8,.9]}),
+  actor('resident-traveler','the traveler','civilian',2.26,4.65,{wander:[1.08,.70,.64,1.14],stops:[3.3,2.1,4.25]}),
   {id:'practiceLockbox',kind:'chest',x:-4.00,y:0,z:4.48,label:'Inspect the smith’s practice lockbox',lock:{difficulty:1,loot:{gold:5,tonics:1}}},
   portal('townInn','Enter the Wayfarer Inn',5.17,-1.06,'inn-door'),
   portal('townRoad','Leave town for North Road',0,-7.03,'town-gate')
@@ -80,17 +80,50 @@ export const FRONTIER={
   wall('ridge-contour-e',8.68,10.58,1.43,3.48,1.05,'rock'),
   wall('ridge-contour-w',-9.71,-8.24,-1.04,1.35,1.47,'rock'),
   wall('ridge-north-fall',-5.96,-4.01,-9.55,-7.61,1.14,'rock'),
+  wall('ridge-quarry-wing-west',-9.18,-8.64,-8.60,-8.18,1.32,'stone'),
+  wall('ridge-quarry-wing-east',-6.82,-6.14,-8.59,-8.14,1.44,'stone'),
   wall('ridge-east-overlook',7.16,10.58,-9.70,-9.15,.63,'stone')
  ],scenery:[
   prop('cairn',.68,5.23),prop('cairn',2.02,3.83),prop('cairn',2.78,1.94),prop('cairn',3.51,-.42),
   prop('cairn',3.73,-2.89),prop('banner',2.67,-4.71),
   prop('sack',4.35,-6.17),prop('barrel',5.72,-5.88),
-  prop('cairn',6.47,-6.85),prop('cairn',8.01,-7.73),prop('banner',9.37,-8.86)
+  prop('cairn',6.47,-6.85),prop('cairn',8.01,-7.73),prop('banner',9.37,-8.86),
+  prop('cairn',1.35,-6.48),prop('cairn',-.91,-6.42),prop('cairn',-3.15,-6.48),prop('cairn',-5.08,-6.50),
+  prop('cairn',-5.16,-7.17),prop('cairn',-6.77,-7.17),prop('cairn',-7.36,-7.36),prop('lantern',-8.28,-8.05)
  ],things:[
   portal('ridgeRoad','Return to North Road',0,6.95,'trail'),
+  portal('ridgeQuarry','Enter the old quarry',-7.72,-8.36,'quarry-arch'),
   {id:'ridgeMarker',kind:'marker',x:5.43,y:0,z:-5.73,label:'Read the old lookout marker'},
   {id:'ridgeWatchCache',kind:'chest',x:3.70,y:0,z:-6.22,label:'Search the lookout cache'},
   {id:'ridgeOverlook',kind:'marker',x:9.28,y:0,z:-8.46,label:'Look out over the valley'}
+ ]},
+ quarry:{name:'Windbreak Quarry',bounds:{x0:-9.4,x1:9.4,z0:-9.5,z1:7.68},walls:[
+  wall('quarry-west-bank',-9.34,-8.34,-8.94,6.95,2.55,'rock'),
+  wall('quarry-east-bank',8.34,9.34,-8.94,6.95,2.76,'rock'),
+  wall('quarry-north-bank',-8.34,8.34,-9.43,-8.94,3.11,'stone'),
+  wall('quarry-entry-left',-8.34,-1.30,6.74,7.10,1.65,'stone'),
+  wall('quarry-entry-right',1.30,8.34,6.74,7.10,1.54,'stone'),
+  wall('quarry-cut-main',-2.95,2.85,-2.35,.95,2.78,'rock'),
+  wall('quarry-cut-shoulder',-3.42,1.25,-.12,1.40,1.38,'rock'),
+  wall('quarry-dust-berm',-4.07,2.32,-4.78,-3.49,2.56,'stone'),
+  wall('quarry-east-screen',2.30,3.36,-5.01,-1.27,2.30,'screen'),
+  wall('quarry-bench',-.16,1.20,-7.51,-7.04,.66,'bench'),
+  wall('quarry-corner-rubble',5.83,7.30,-6.92,-5.72,.83,'rock'),
+  wall('quarry-jump-tailings',-5.80,-3.91,2.19,2.91,.67,'ledge'),
+  wall('quarry-bonus-wall',-7.72,-6.32,3.62,3.98,1.18,'stone')
+ ],scenery:[
+  prop('cart',-3.53,4.33,.16),prop('sack',-4.65,3.74),prop('barrel',-5.79,4.04),
+  prop('cairn',2.72,3.91),prop('cairn',3.92,2.09),prop('cairn',4.12,.40),
+  prop('cairn',4.04,-2.29),prop('lantern',3.55,-4.69),prop('cairn',3.27,-6.14),
+  prop('lantern',-.28,-7.23),prop('lantern',1.22,-7.23),
+  prop('hoist',1.95,-4.33),prop('rubble',-7.62,-5.57),prop('rubble',5.55,-7.92),
+  prop('sack',.19,-7.52),prop('barrel',-1.73,-7.24)
+ ],things:[
+  portal('quarryRidge','Return to Windbreak Ridge',0,6.97,'quarry-arch'),
+  {id:'quarrySign',kind:'marker',x:1.45,y:0,z:3.65,label:'Read the work-yard sign'},
+  {id:'quarrySurvey',kind:'ledger',x:.58,y:0,z:-6.50,label:'Recover the quarry survey'},
+  {id:'quarryEngineerCache',kind:'chest',x:-7.04,y:0,z:2.80,label:'Inspect the foreman’s lockbox',lock:{difficulty:2,loot:{gold:13,salvage:2,tonics:1}}},
+  {id:'quarryToolRoll',kind:'chest',x:6.14,y:0,z:-4.71,label:'Search the abandoned tool roll'}
  ]},
  inn:{name:'Wayfarer Inn',walls:[
   wall('inn-west-wall',-4.29,-4.08,-5.36,5.36,3.4,'plaster'),
@@ -138,11 +171,27 @@ export const TRAVEL={
  hubRoad:{zone:'road',x:4.53,z:-2.64,yaw:-2.53,message:'North Road. Follow the path south to town, or west toward the barrow.'},
  roadRidge:{zone:'ridge',x:0,z:5.60,yaw:0,message:'Windbreak Ridge. Follow the cairns to the broken watch arch.'},
  ridgeRoad:{zone:'road',x:.35,z:-5.82,yaw:Math.PI,message:'North Road. The fork and town gate are to the south.'},
+ ridgeQuarry:{zone:'quarry',x:0,z:5.67,yaw:0,message:'Windbreak Quarry. Read the work-yard sign to choose your way through.'},
+ quarryRidge:{zone:'ridge',x:-7.72,z:-6.96,yaw:Math.PI,message:'Windbreak Ridge. The broken arch is east; follow the cairns south to North Road.'},
  roadBarrow:{zone:'barrow',x:0,z:5.88,yaw:0,message:'Roadside Barrow. The boundary seal lies beyond the pillars.'},
  barrowRoad:{zone:'road',x:-4.50,z:-3.29,yaw:2.61,message:'North Road. Head south for town.'}
 };
+// A patrol walks the same obstacle-checked route, but pauses at two nodes.
+// Authored dwell lengths (seconds) and clock offsets keep the cast from
+// operating in lockstep. Simulation, interaction and drawing share this pose.
+const easeLeg=p=>p*p*(3-2*p);
 export function residentPose(o,time){
  if(!o.wander)return o;
- const [wide,deep,phase,speed=.42]=o.wander,t=time*speed+phase;
- return {...o,x:o.x+Math.cos(t)*wide,z:o.z+Math.sin(t)*deep};
+ const [wide,deep,phase,speed=.42]=o.wander;
+ const [first,second,offset]=o.stops??[2.7,2.1,0];
+ const leg=Math.PI/speed,period=first+second+2*leg;
+ const clock=((time+offset)%period+period)%period;
+ let angle=phase,walking=false;
+ if(clock>=first&&clock<first+leg){
+  angle+=Math.PI*easeLeg((clock-first)/leg);walking=true;
+ }else if(clock>=first+leg&&clock<first+leg+second)angle+=Math.PI;
+ else if(clock>=first+leg+second){
+  angle+=Math.PI*(1+easeLeg((clock-first-leg-second)/leg));walking=true;
+ }
+ return {...o,x:o.x+Math.cos(angle)*wide,z:o.z+Math.sin(angle)*deep,walking};
 }
