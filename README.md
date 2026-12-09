@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.15.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.15.0/)
+[Play v0.16.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.16.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -42,3 +42,7 @@ Ask the Crossroads steward about the quarry survey. The Journal keeps directions
 ### 0.15.0: The Old Liftworks
 
 Press Z to crouch and learn Sneak by moving past enemies unnoticed. Explore the old working level below Windbreak Quarry, then release its counterweight to open a permanent route back onto the ridge. Existing saves carry over.
+
+### 0.16.0: The Waterline
+
+Take the south gate from Crossroads to Reedbank. A new three-area chapter links the settlement, Reed Flats, and the Sluiceworks. Choose which channel to restore, or repair the splitter to run both. Gather plants and brew remedies at Reedbank to learn Alchemy. Existing saves carry over.
