@@ -1,6 +1,6 @@
 # First-person RPG playtest
 
-[Play v0.10.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.10.0/)
+[Play v0.11.0 on GitHub Pages](https://breytont.github.io/first-person-rpg-playtest/v0.11.0/)
 
 This repository contains public browser builds, not the development workspace.
 
@@ -18,3 +18,7 @@ Added the four-window field kit (X), archery, Ember and Mend (M opens spellbook;
 ### 0.10.0: Locks & Ledgers
 
 The Field Kit is gone. Open inventory, stats, magic, map, journal, or settings directly. Completed contracts fold away in the journal. Four optional caches introduce use-based Security: inspect with E, then spend picks to open; higher ranks use fewer picks. Start with the practice box by the town smith. Scout and cistern lookout sprites and NPC/enemy animation improved. Existing playtest saves remain compatible.
+
+### 0.11.0: First Steps
+
+Start a new expedition to choose Warden, Scout, Spellwright, or Wayfarer and assign seven base attributes. Practice and ask for directions at Arrival Court, then take the open north gate into Crossroads Town. Press U for a surveyed local map and the regional route chart. Mercantile, Light Armor, and Heavy Armor are now trainable. Existing saves preserve location, quests, gear, ranks, and lock work.
